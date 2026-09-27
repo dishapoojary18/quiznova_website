@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizNova — Dynamic Quiz & Mock Test Platform</title>
+    <meta name="description" content="Test your knowledge, track your progress, and improve every day with QuizNova. Modern, responsive offline-capable quiz web app.">
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+    <!-- ========================================================================== -->
+    <!-- 1. NAVIGATION BAR                                                          -->
+    <!-- ========================================================================== -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <!-- Brand Logo -->
+            <div class="nav-logo" id="navLogo">
+                <span class="logo-icon">⚡</span>
+                <span>QuizNova</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <ul class="nav-menu" id="navMenu">
+                <li><span class="nav-link active" data-target="dashboard">Dashboard</span></li>
+                <li><span class="nav-link" data-target="history">History</span></li>
+                <li><span class="nav-link" onclick="openCustomTestModal()">Custom Test</span></li>
+                <li><button class="btn btn-secondary btn-sm" onclick="openAddQuestionModal()">+ Add Question</button></li>
+            </ul>
+
+            <!-- Right Controls: Streak Pill & Theme Toggle -->
+            <div class="nav-right">
+                <div class="streak-pill" id="navStreakDisplay" title="Current Daily Streak">
+                    🔥 0 Days
+                </div>
+                <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle Light/Dark Theme">
+                    🌙
+                </button>
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Open Navigation Menu">
+                    ☰
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================== -->
+    <!-- 2. MAIN APPLICATION VIEWS                                                 -->
+    <!-- ========================================================================== -->
+    <main class="container">
+
+        <!-- ---------------------------------------------------------------------- -->
+        <!-- VIEW 1: DASHBOARD                                                      -->
+        <!-- ---------------------------------------------------------------------- -->
+        <section id="view-dashboard" class="view-section active-view">
+            <!-- Hero Card -->
+            <div class="hero-card">
+                <h1 class="hero-title">Ready to challenge yourself?</h1>
+                <p class="hero-subtitle">Test your knowledge. Track your progress. Choose any number of questions or practice endlessly!</p>
+
+                <!-- Quick Actions Grid -->
+                <div class="action-cards-grid">
+                    <div class="action-card" id="btnQuickQuiz">
+                        <div>
+                            <div class="action-icon quick">⚡</div>
+                            <h3>Quick Quiz</h3>
+                            <p>Fast practice quiz. Select 5, 10, 15, or custom question count.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm">Start Quick Quiz →</button>
+                    </div>
+
+                    <div class="action-card" id="btnFullMock">
+                        <div>
+                            <div class="action-icon mock">⏱️</div>
+                            <h3>Full Mock Test</h3>
+                            <p>15 questions timed examination (15 mins) with live countdown timer.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm">Start Mock Test →</button>
+                    </div>
+
+                    <div class="action-card" id="btnCustomTestModal">
+                        <div>
+                            <div class="action-icon custom">⚙️</div>
+                            <h3>Custom Test</h3>
+                            <p>Select any category, difficulty, time limit, and exact question count (up to 100+).</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm">Build Challenge →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Overview Statistics -->
+            <div class="section-header">
+                <h2 class="section-title">Your Performance Overview</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-icon stat-icon-1">📝</div>
+                    <div>
+                        <div class="stat-value" id="statTestsTaken">0</div>
+                        <div class="stat-label">Tests Taken</div>
+                    </div>
+                </div>
+
+                <div class="card stat-card">
+                    <div class="stat-icon stat-icon-2">📈</div>
+                    <div>
+                        <div class="stat-value" id="statAvgScore">0%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                </div>
+
+                <div class="card stat-card">
+                    <div class="stat-icon stat-icon-3">🏆</div>
+                    <div>
+                        <div class="stat-value" id="statBestScore">0%</div>
+                        <div class="stat-label">Best Score</div>
+                    </div>
+                </div>
+
+                <div class="card stat-card">
+                    <div class="stat-icon stat-icon-4">🔥</div>
+                    <div>
+                        <div class="stat-value" id="statStreak">0 Days</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Section -->
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-title">Choose Your Topic</h2>
+                <button class="btn btn-outline btn-sm" onclick="openAddQuestionModal()">+ Add Your Own Question</button>
+            </div>
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Dynamically Populated by script.js -->
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------------- -->
+        <!-- VIEW 2: TEST / EXAMINATION INTERFACE                                  -->
+        <!-- ---------------------------------------------------------------------- -->
+        <section id="view-test" class="view-section">
+            <!-- Test Header Bar -->
+            <div class="test-header-bar">
+                <div class="test-title-area">
+                    <h2 id="testTitleDisplay">Quick Quiz</h2>
+                </div>
+                <div class="timer-box" id="timerBox">
+                    <span>⏱</span>
+                    <span id="timerText">15:00</span>
+                </div>
+                <div class="test-progress-container">
+                    <div class="progress-info">
+                        <span id="questionNumber">Question 1 of 5</span>
+                        <span id="progressPercentText">20%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Question Card -->
+            <div class="question-card">
+                <div class="question-meta">
+                    <div class="meta-badges">
+                        <span class="badge badge-category" id="categoryBadge">Web Development</span>
+                        <span class="badge badge-medium" id="difficultyBadge">Medium</span>
+                    </div>
+                    <button class="flag-btn" id="flagBtn">
+                        ⚑ Flag for Review
+                    </button>
+                </div>
+
+                <h3 class="question-text" id="questionText">Loading question...</h3>
+
+                <!-- Selectable Options Grid -->
+                <div class="options-grid" id="optionsGrid">
+                    <!-- Dynamically Populated by script.js -->
+                </div>
+            </div>
+
+            <!-- Test Control Buttons -->
+            <div class="test-controls">
+                <button class="btn btn-outline" id="prevQBtn" disabled>← Previous</button>
+                <button class="btn btn-outline palette-toggle-btn" id="togglePaletteBtn">🔢 Question Palette</button>
+                <button class="btn btn-primary" id="nextQBtn">Next Question →</button>
+            </div>
+
+            <!-- Collapsible Question Palette Panel -->
+            <div class="palette-panel hidden" id="palettePanel">
+                <div class="palette-header">
+                    <h4>Question Palette Navigation</h4>
+                </div>
+                <div class="palette-grid" id="paletteGrid">
+                    <!-- Populated by script.js -->
+                </div>
+                <div class="palette-legend">
+                    <div class="legend-item"><span class="legend-dot dot-unanswered"></span> Unanswered</div>
+                    <div class="legend-item"><span class="legend-dot dot-answered"></span> Answered</div>
+                    <div class="legend-item"><span class="legend-dot dot-flagged"></span> Flagged</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------------- -->
+        <!-- VIEW 3: RESULT DASHBOARD                                               -->
+        <!-- ---------------------------------------------------------------------- -->
+        <section id="view-result" class="view-section">
+            <!-- Main Score Summary Card -->
+            <div class="card result-header-card">
+                <div class="score-circle-container">
+                    <div class="score-circle" id="scoreCircle">
+                        <div class="score-circle-inner">
+                            <div class="score-percentage" id="resScorePct">0%</div>
+                            <div class="score-fraction" id="resScoreFraction">0 / 0 Correct</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="badge badge-easy result-status-badge" id="resStatusBadge">Passed</span>
+                <p>Great effort! Review your answers below to strengthen your understanding.</p>
+            </div>
+
+            <!-- Detailed Metrics Breakdown -->
+            <div class="result-grid-stats">
+                <div class="res-stat-box">
+                    <div class="res-stat-num" style="color: var(--success);" id="resCorrect">0</div>
+                    <div class="res-stat-lbl">Correct Answers</div>
+                </div>
+                <div class="res-stat-box">
+                    <div class="res-stat-num" style="color: var(--danger);" id="resIncorrect">0</div>
+                    <div class="res-stat-lbl">Incorrect Answers</div>
+                </div>
+                <div class="res-stat-box">
+                    <div class="res-stat-num" style="color: var(--warning);" id="resUnanswered">0</div>
+                    <div class="res-stat-lbl">Unanswered</div>
+                </div>
+                <div class="res-stat-box">
+                    <div class="res-stat-num" style="color: var(--primary);" id="resAccuracy">0%</div>
+                    <div class="res-stat-lbl">Accuracy Rate</div>
+                </div>
+                <div class="res-stat-box">
+                    <div class="res-stat-num" style="color: var(--secondary);" id="resTimeSpent">0s</div>
+                    <div class="res-stat-lbl">Time Spent</div>
+                </div>
+            </div>
+
+            <!-- Answer Review Section -->
+            <div class="section-header">
+                <h2 class="section-title">Review Answers</h2>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="review-filter-tabs">
+                <button class="btn btn-sm btn-primary review-tab-btn" data-filter="all">All Questions</button>
+                <button class="btn btn-sm btn-outline review-tab-btn" data-filter="correct">Correct Only</button>
+                <button class="btn btn-sm btn-outline review-tab-btn" data-filter="incorrect">Incorrect Only</button>
+                <button class="btn btn-sm btn-outline review-tab-btn" data-filter="unanswered">Unanswered Only</button>
+            </div>
+
+            <!-- Review Items List -->
+            <div id="reviewListContainer">
+                <!-- Populated by script.js -->
+            </div>
+
+            <!-- Result Actions -->
+            <div class="result-actions">
+                <button class="btn btn-primary btn-lg" id="btnRetake">🔄 Retake Test</button>
+                <button class="btn btn-outline btn-lg" id="btnDashboardReturn">🏠 Return to Dashboard</button>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------------- -->
+        <!-- VIEW 4: HISTORY & PERFORMANCE                                         -->
+        <!-- ---------------------------------------------------------------------- -->
+        <section id="view-history" class="view-section">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-title">Performance History</h2>
+                <button class="btn btn-danger btn-sm" id="btnClearHistory">Clear History</button>
+            </div>
+
+            <!-- Pure CSS Bar Chart Card -->
+            <div class="card chart-card">
+                <h3>Score Trend (Recent Attempts)</h3>
+                <div id="scoreChartContainer">
+                    <!-- Populated dynamically by script.js -->
+                </div>
+            </div>
+
+            <!-- History Attempts List -->
+            <div class="section-header" style="margin-top: 2rem;">
+                <h3>Past Test Attempts</h3>
+            </div>
+            <div class="history-list" id="historyListContainer">
+                <!-- Populated dynamically by script.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- 3. APPLICATION FOOTER                                                      -->
+    <!-- ========================================================================== -->
+    <footer class="app-footer">
+        <div class="container footer-container">
+            <div class="footer-grid">
+                <!-- Column 1: Brand & Description -->
+                <div class="footer-col footer-brand-col">
+                    <div class="footer-logo" onclick="switchView('dashboard')">
+                        <span class="logo-icon">⚡</span>
+                        <span>QuizNova</span>
+                    </div>
+                    <p class="footer-desc">
+                        Empowering learners with dynamic quizzes, timed mock tests, custom test builders, and real-time performance analytics. Practice anytime offline or online.
+                    </p>
+                    <div class="footer-socials">
+                        <span class="social-pill">🚀 Web App v2.0</span>
+                        <span class="social-pill">💾 Offline Ready</span>
+                        <span class="social-pill">⚡ Unlimited Practice</span>
+                    </div>
+                </div>
+
+                <!-- Column 2: Navigation Links -->
+                <div class="footer-col">
+                    <h4 class="footer-heading">Quick Navigation</h4>
+                    <ul class="footer-links">
+                        <li><a onclick="switchView('dashboard')">🏠 Dashboard</a></li>
+                        <li><a onclick="switchView('history')">📊 History & Score Trends</a></li>
+                        <li><a onclick="openCustomTestModal()">⚙️ Custom Test Builder</a></li>
+                        <li><a onclick="openAddQuestionModal()">+ Add Your Question</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Quiz Topics -->
+                <div class="footer-col">
+                    <h4 class="footer-heading">Popular Topics</h4>
+                    <ul class="footer-links">
+                        <li><a onclick="openCategoryStartModal('web-dev')">💻 Web Development</a></li>
+                        <li><a onclick="openCategoryStartModal('dsa')">🌳 Data Structures & Algorithms</a></li>
+                        <li><a onclick="openCategoryStartModal('python-prog')">🐍 Python & Programming</a></li>
+                        <li><a onclick="openCategoryStartModal('db-networks')">🗄️ Databases & Networks</a></li>
+                        <li><a onclick="openCategoryStartModal('science-tech')">🔬 Science & Tech</a></li>
+                        <li><a onclick="openCategoryStartModal('gk')">🌍 General Knowledge</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Key Features -->
+                <div class="footer-col">
+                    <h4 class="footer-heading">Platform Highlights</h4>
+                    <ul class="footer-features">
+                        <li>⚡ Unlimited Procedural Generator</li>
+                        <li>⏱️ Timed Countdown Examination</li>
+                        <li>📈 Score Performance Trends</li>
+                        <li>🌙 Light & Dark Theme Support</li>
+                        <li>🔢 Interactive Question Palette</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom Section -->
+            <div class="footer-bottom">
+                <div class="footer-copy">
+                    © 2026 <strong>QuizNova</strong> — Modern Quiz & Examination Platform. Designed for continuous learning.
+                </div>
+                <div class="footer-status">
+                    <span class="status-dot"></span> Platform Online & Ready
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================== -->
+    <!-- 4. MODAL DIALOGS                                                           -->
+    <!-- ========================================================================== -->
+
+    <!-- Modal 1: Custom Test Builder -->
+    <div class="modal-overlay" id="customTestModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Create Custom Test</h3>
+                <button class="modal-close-btn" id="closeCustomModal">&times;</button>
+            </div>
+            <form id="customTestForm">
+                <div class="form-group">
+                    <label class="form-label" for="customCategory">Select Topic Category</label>
+                    <select class="form-select" id="customCategory">
+                        <option value="all">All Topics (Mixed)</option>
+                        <option value="web-dev">Web Development</option>
+                        <option value="gk">General Knowledge</option>
+                        <option value="science-tech">Science & Tech</option>
+                        <option value="dsa">Data Structures & Algorithms</option>
+                        <option value="python-prog">Python & Programming</option>
+                        <option value="db-networks">Databases & Networks</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="customDifficulty">Difficulty Level</label>
+                    <select class="form-select" id="customDifficulty">
+                        <option value="all">All Difficulties</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="customCountPreset">Number of Questions</label>
+                    <select class="form-select" id="customCountPreset" onchange="handlePresetQuestionCountChange(this.value)">
+                        <option value="5">5 Questions</option>
+                        <option value="10" selected>10 Questions</option>
+                        <option value="15">15 Questions</option>
+                        <option value="20">20 Questions</option>
+                        <option value="25">25 Questions</option>
+                        <option value="30">30 Questions</option>
+                        <option value="50">50 Questions</option>
+                        <option value="100">100 Questions</option>
+                        <option value="custom">Type Custom Number...</option>
+                    </select>
+                </div>
+
+                <!-- Custom Number Input (Shown when custom is selected) -->
+                <div class="form-group" id="customCountInputGroup" style="display: none;">
+                    <label class="form-label" for="customCountInput">Enter Custom Question Count</label>
+                    <input type="number" class="form-input" id="customCountInput" min="1" max="500" value="10" placeholder="e.g. 12, 40, 75">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="customTime">Time Limit (Minutes)</label>
+                    <select class="form-select" id="customTime">
+                        <option value="0">Untimed (No Countdown)</option>
+                        <option value="5">5 Minutes</option>
+                        <option value="10" selected>10 Minutes</option>
+                        <option value="15">15 Minutes</option>
+                        <option value="20">20 Minutes</option>
+                        <option value="30">30 Minutes</option>
+                        <option value="60">60 Minutes</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="cancelCustomModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Start Custom Test →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Quick Topic Question Count Chooser Modal -->
+    <div class="modal-overlay" id="categoryStartModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="catModalTitle">Start Topic Quiz</h3>
+                <button class="modal-close-btn" onclick="closeCategoryStartModal()">&times;</button>
+            </div>
+            <p id="catModalDesc">Choose how many questions you want to attempt:</p>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label class="form-label" for="catQCountInput">Select Question Count</label>
+                <select class="form-select" id="catQCountInput">
+                    <option value="5">5 Questions</option>
+                    <option value="10" selected>10 Questions</option>
+                    <option value="15">15 Questions</option>
+                    <option value="20">20 Questions</option>
+                    <option value="25">25 Questions</option>
+                    <option value="50">50 Questions</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeCategoryStartModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmCategoryStart">Launch Quiz →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add Unlimited Custom Questions -->
+    <div class="modal-overlay" id="addQuestionModal">
+        <div class="modal-card" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>+ Add Custom Question</h3>
+                <button class="modal-close-btn" onclick="closeAddQuestionModal()">&times;</button>
+            </div>
+            <form id="addQuestionForm">
+                <div class="form-group">
+                    <label class="form-label" for="newQCategory">Category</label>
+                    <select class="form-select" id="newQCategory" required>
+                        <option value="web-dev">Web Development</option>
+                        <option value="gk">General Knowledge</option>
+                        <option value="science-tech">Science & Tech</option>
+                        <option value="dsa">Data Structures & Algorithms</option>
+                        <option value="python-prog">Python & Programming</option>
+                        <option value="db-networks">Databases & Networks</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="newQDifficulty">Difficulty</label>
+                    <select class="form-select" id="newQDifficulty" required>
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="newQText">Question Statement</label>
+                    <textarea class="form-input" id="newQText" rows="2" placeholder="e.g. What is the time complexity of Binary Search?" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Options (Provide 4 Choices)</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <input type="text" class="form-input" id="newOpt0" placeholder="Option A" required>
+                        <input type="text" class="form-input" id="newOpt1" placeholder="Option B" required>
+                        <input type="text" class="form-input" id="newOpt2" placeholder="Option C" required>
+                        <input type="text" class="form-input" id="newOpt3" placeholder="Option D" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="newQCorrect">Which Option is Correct?</label>
+                    <select class="form-select" id="newQCorrect" required>
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="newQExplanation">Explanation</label>
+                    <input type="text" class="form-input" id="newQExplanation" placeholder="Brief explanation of why this answer is correct..." required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeAddQuestionModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Submit Test Confirmation -->
+    <div class="modal-overlay" id="submitConfirmModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Submit Test?</h3>
+                <button class="modal-close-btn" id="closeSubmitModal">&times;</button>
+            </div>
+            <p>Please review your test progress before submitting:</p>
+            <div class="modal-summary-list">
+                <div class="summary-row">
+                    <span>Answered Questions:</span>
+                    <strong id="modalAnsweredCount" style="color: var(--success);">0</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Unanswered Questions:</span>
+                    <strong id="modalUnansweredCount" style="color: var(--warning);">0</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Flagged for Review:</span>
+                    <strong id="modalFlaggedCount" style="color: var(--primary);">0</strong>
+                </div>
+            </div>
+            <p style="font-size: 0.9rem;">Are you sure you want to finish and view your final score?</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="cancelSubmitModal">Cancel</button>
+                <button class="btn btn-primary" id="confirmSubmitBtn">Submit Test Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Clear History Confirmation -->
+    <div class="modal-overlay" id="clearHistoryModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Clear Test History?</h3>
+                <button class="modal-close-btn" id="closeClearModal">&times;</button>
+            </div>
+            <p>This action will permanently delete all your previous test scores, stats, and performance history from browser storage. Your theme preference and custom questions will remain unchanged.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="cancelClearModal">Cancel</button>
+                <button class="btn btn-danger" id="confirmClearBtn">Yes, Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- 5. SCRIPTS (WITH CACHE BUSTING VERSIONING)                                 -->
+    <!-- ========================================================================== -->
+    <script src="questions.js?v=2"></script>
+    <script src="script.js?v=2"></script>
+
+</body>
+</html>
